@@ -206,21 +206,6 @@ fn load_apps() -> Vec<Entry> {
 fn data_dir() -> PathBuf { Path::new(&std::env::var("APPDATA").unwrap_or_default()).join("Rustbeam") }
 fn data_file(name: &str) -> PathBuf { data_dir().join(name) }
 
-/// The Rustbeam mark, "Ember crystal": a copper gem cut into four facets, lit from the top left.
-/// Same points as brand/logo.svg (a 100x100 grid).
-fn logo(p: &Painter, r: Rect) {
-    let at = |x: f32, y: f32| r.min + vec2(x, y) * (r.width() / 100.0);
-    // Brand colours at ~85% on the window, so the mark stays quiet next to the search field.
-    let facets = [
-        ([(50.0, 6.0), (10.0, 42.0), (50.0, 42.0)], Color32::from_rgb(213, 143, 96)),
-        ([(50.0, 6.0), (90.0, 42.0), (50.0, 42.0)], Color32::from_rgb(202, 88, 55)),
-        ([(10.0, 42.0), (50.0, 94.0), (50.0, 42.0)], Color32::from_rgb(162, 62, 41)),
-        ([(90.0, 42.0), (50.0, 94.0), (50.0, 42.0)], Color32::from_rgb(112, 41, 27)),
-    ];
-    for (pts, c) in facets {
-        p.add(egui::Shape::convex_polygon(pts.iter().map(|&(x, y)| at(x, y)).collect(), c, Stroke::NONE));
-    }
-}
 fn load_list(name: &str) -> Vec<String> {
     std::fs::read_to_string(data_file(name)).unwrap_or_default().lines().filter(|l| !l.is_empty()).map(String::from).collect()
 }
@@ -525,9 +510,11 @@ impl eframe::App for App {
             let p = ui.painter().clone();
             let line = Stroke::new(1.0_f32, white(16));
 
-            // Logo, then the search field: big, plain, no chrome.
+            // Search icon, then the search field: big, plain, no chrome.
             let cy = header.center().y;
-            logo(&p, Rect::from_center_size(pos2(header.left() + 32.0, cy), vec2(24.0, 24.0)));
+            let (c, icon) = (pos2(header.left() + 30.0, cy - 1.5), Stroke::new(2.0_f32, Color32::from_gray(150)));
+            p.circle_stroke(c, 7.5, icon);
+            p.line_segment([c + vec2(5.6, 5.6), c + vec2(10.5, 10.5)], icon);
             let edit = ui.put(
                 Rect::from_min_max(pos2(header.left() + 56.0, cy - 15.0), pos2(header.right() - 20.0, cy + 15.0)),
                 egui::TextEdit::singleline(&mut self.query)

@@ -18,8 +18,8 @@ Write it as **Rustbeam**: one word, capital R only. Never "RustBeam" or "Rust Be
 **Ember crystal**: a gem cut from rusted copper, in four facets. Light falls from the top left,
 so the facets run from bright ember down to deep oxide. Rust, literally, made into something sharp.
 
-- Source: [`logo.svg`](logo.svg). In the app it is drawn in code by `logo()` in `src/main.rs`, with the same points.
-- Inside the launcher the mark is drawn at about 85% strength, so it never competes with the search field.
+- Source: [`logo.svg`](logo.svg).
+- The launcher window itself shows no logo: a plain search icon sits next to the search field, so nothing competes with what you type.
 - No tile behind it: the mark sits straight on the dark window.
 - Clear space: at least a quarter of the mark's width on every side.
 - Don't recolour the facets, change where the light comes from, or put it on light backgrounds.
