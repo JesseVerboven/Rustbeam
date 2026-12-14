@@ -1,16 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
   <title>Rustbeam</title>
-  <defs>
-    <linearGradient id="light" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#E6E6EA"/>
-      <stop offset="1" stop-color="#C4C4CA"/>
-    </linearGradient>
-    <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#94949A"/>
-      <stop offset="1" stop-color="#6E6E74"/>
-    </linearGradient>
-  </defs>
-  <!-- Mark: a hex nut split by a diagonal beam; light facet over dark facet. Mirrors logo() in src/main.rs. -->
-  <polygon points="50,4 75.58,18.77 17.25,77.09 10.16,73 10.16,27" fill="url(#light)" stroke="url(#light)" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="82.75,22.91 89.84,27 89.84,73 50,96 24.42,81.23" fill="url(#dark)" stroke="url(#dark)" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Mark "Ember crystal": a copper gem in four facets, lit from the top left. Mirrors logo() in src/main.rs. -->
+  <polygon points="50,6 10,42 50,42" fill="#F4A26B"/>
+  <polygon points="50,6 90,42 50,42" fill="#E8613A"/>
+  <polygon points="10,42 50,94 50,42" fill="#B8432A"/>
+  <polygon points="90,42 50,94 50,42" fill="#7E2A1A"/>
 </svg>

@@ -206,14 +206,18 @@ fn load_apps() -> Vec<Entry> {
 fn data_dir() -> PathBuf { Path::new(&std::env::var("APPDATA").unwrap_or_default()).join("Rustbeam") }
 fn data_file(name: &str) -> PathBuf { data_dir().join(name) }
 
-/// The Rustbeam mark: a hex nut split diagonally by a beam of light, light facet over dark facet.
+/// The Rustbeam mark, "Ember crystal": a copper gem cut into four facets, lit from the top left.
 /// Same points as brand/logo.svg (a 100x100 grid).
 fn logo(p: &Painter, r: Rect) {
     let at = |x: f32, y: f32| r.min + vec2(x, y) * (r.width() / 100.0);
-    let light = [(50.0, 4.0), (75.58, 18.77), (17.25, 77.09), (10.16, 73.0), (10.16, 27.0)];
-    let dark = [(82.75, 22.91), (89.84, 27.0), (89.84, 73.0), (50.0, 96.0), (24.42, 81.23)];
-    // Solid colours that look like the mark at ~55% opacity on the window; real alpha renders too bright here.
-    for (pts, c) in [(&light, Color32::from_rgb(135, 135, 139)), (&dark, Color32::from_rgb(90, 90, 94))] {
+    // Brand colours at ~85% on the window, so the mark stays quiet next to the search field.
+    let facets = [
+        ([(50.0, 6.0), (10.0, 42.0), (50.0, 42.0)], Color32::from_rgb(213, 143, 96)),
+        ([(50.0, 6.0), (90.0, 42.0), (50.0, 42.0)], Color32::from_rgb(202, 88, 55)),
+        ([(10.0, 42.0), (50.0, 94.0), (50.0, 42.0)], Color32::from_rgb(162, 62, 41)),
+        ([(90.0, 42.0), (50.0, 94.0), (50.0, 42.0)], Color32::from_rgb(112, 41, 27)),
+    ];
+    for (pts, c) in facets {
         p.add(egui::Shape::convex_polygon(pts.iter().map(|&(x, y)| at(x, y)).collect(), c, Stroke::NONE));
     }
 }

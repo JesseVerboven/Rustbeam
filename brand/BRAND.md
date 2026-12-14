@@ -15,24 +15,25 @@ Write it as **Rustbeam**: one word, capital R only. Never "RustBeam" or "Rust Be
 
 ![Rustbeam logo](logo.svg)
 
-A hex nut, the most basic piece of metal hardware, split diagonally by a beam of light.
-The upper-left facet catches the light; the lower-right falls into shade. No tile, no colour:
-the mark sits straight on the dark window, in greys.
+**Ember crystal**: a gem cut from rusted copper, in four facets. Light falls from the top left,
+so the facets run from bright ember down to deep oxide. Rust, literally, made into something sharp.
 
 - Source: [`logo.svg`](logo.svg). In the app it is drawn in code by `logo()` in `src/main.rs`, with the same points.
-- Inside the launcher the mark is shown dimmed (about 55% opacity), so it never competes with the search field.
-- The beam gap is 8% of the mark's width and always runs bottom-left to top-right.
+- Inside the launcher the mark is drawn at about 85% strength, so it never competes with the search field.
+- No tile behind it: the mark sits straight on the dark window.
 - Clear space: at least a quarter of the mark's width on every side.
-- Don't colour the mark, swap the light and dark facets, or put it on light backgrounds.
+- Don't recolour the facets, change where the light comes from, or put it on light backgrounds.
 
 ## Colour
 
-All grey. App icons are the only colour on screen.
+Copper for the mark, greys for everything else. App icons carry the colour in the list.
 
 | Name     | Hex       | Use                                   |
 |----------|-----------|---------------------------------------|
-| Silver   | `#D6D6DB` | Logo light facet                      |
-| Iron     | `#84848A` | Logo dark facet                       |
+| Ember    | `#F4A26B` | Logo, top-left facet                  |
+| Rust     | `#E8613A` | Logo, top-right facet; the accent     |
+| Copper   | `#B8432A` | Logo, bottom-left facet               |
+| Oxide    | `#7E2A1A` | Logo, bottom-right facet              |
 | Graphite | `#1C1C1E` | Window background (with frosted blur) |
 | Steel    | `#323236` | Selected row, raised surfaces         |
 | Ash      | `#8C8C92` | Secondary text, section labels        |
