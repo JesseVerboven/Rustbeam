@@ -2514,6 +2514,7 @@ dependencies = [
  "global-hotkey",
  "raw-window-handle",
  "window-vibrancy",
+ "windows",
  "windows-sys 0.59.0",
 ]
 

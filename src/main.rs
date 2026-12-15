@@ -22,12 +22,12 @@ use windows_sys::Win32::{
     },
     Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW},
     System::{
-        Com::{CoInitializeEx, COINIT_APARTMENTTHREADED},
+        Com::{CoInitializeEx, CoTaskMemFree, COINIT_APARTMENTTHREADED},
         Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION},
     },
     UI::{
         Controls::{ImageList_GetIcon, HIMAGELIST, ILD_TRANSPARENT},
-        Shell::{SHGetFileInfoW, ShellExecuteW, SHFILEINFOW, SHGFI_LARGEICON, SHGFI_SYSICONINDEX},
+        Shell::{SHGetFileInfoW, SHParseDisplayName, ShellExecuteW, SHFILEINFOW, SHGFI_LARGEICON, SHGFI_PIDL, SHGFI_SYSICONINDEX},
         WindowsAndMessaging::{
             DestroyIcon, EnumWindows, GetIconInfo, GetWindow, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic,
             IsWindowVisible, MessageBoxW, SetForegroundWindow, ShowWindow, GW_OWNER, ICONINFO, MB_ICONERROR, SW_HIDE,
@@ -190,6 +190,31 @@ fn collect_links(dir: &Path, out: &mut Vec<Entry>) {
     }
 }
 
+/// Store (packaged) apps such as Teams have no Start Menu shortcut; the shell's AppsFolder lists them.
+/// Their path is "shell:AppsFolder\<AppUserModelID>", which ShellExecute opens.
+fn collect_packaged(out: &mut Vec<Entry>) {
+    use windows::{core::w, Win32::System::Com::*, Win32::UI::Shell::*};
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let Ok(folder) = SHCreateItemFromParsingName::<_, _, IShellItem>(w!("shell:AppsFolder"), None::<&IBindCtx>) else { return };
+        let Ok(items) = folder.BindToHandler::<_, IEnumShellItems>(None::<&IBindCtx>, &BHID_EnumItems) else { return };
+        let text = |item: &IShellItem, kind| item.GetDisplayName(kind).ok().map(|p| {
+            let s = p.to_string().unwrap_or_default();
+            CoTaskMemFree(Some(p.0 as _));
+            s
+        });
+        let mut slot = [None];
+        while items.Next(&mut slot, None).is_ok() {
+            let Some(item) = slot[0].take() else { break };
+            let (Some(name), Some(id)) = (text(&item, SIGDN_NORMALDISPLAY), text(&item, SIGDN_PARENTRELATIVEPARSING)) else { continue };
+            // Desktop apps show up here too, but those already come from their shortcuts; "!" marks a packaged app.
+            if id.contains('!') {
+                out.push(Entry { name, path: PathBuf::from(format!(r"shell:AppsFolder\{id}")), sub: String::new() });
+            }
+        }
+    }
+}
+
 fn load_apps() -> Vec<Entry> {
     let mut apps = Vec::new();
     for var in ["ProgramData", "AppData"] {
@@ -197,6 +222,7 @@ fn load_apps() -> Vec<Entry> {
             collect_links(&Path::new(&root).join(r"Microsoft\Windows\Start Menu\Programs"), &mut apps);
         }
     }
+    collect_packaged(&mut apps); // after the shortcuts, so a same-named shortcut wins the dedup below
     apps.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
     apps.dedup_by(|a, b| a.name.eq_ignore_ascii_case(&b.name));
     apps
@@ -221,7 +247,17 @@ fn icon_rgba(path: &Path) -> Option<([usize; 2], Vec<u8>)> {
         let wide: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
         let mut info: SHFILEINFOW = std::mem::zeroed();
         // Going through the system image list gives the plain icon, without the shortcut-arrow overlay.
-        let il = SHGetFileInfoW(wide.as_ptr(), 0, &mut info, size_of::<SHFILEINFOW>() as u32, SHGFI_SYSICONINDEX | SHGFI_LARGEICON);
+        let flags = SHGFI_SYSICONINDEX | SHGFI_LARGEICON;
+        let il = if path.as_os_str().to_string_lossy().starts_with("shell:") {
+            // Packaged apps have no file, so ask by their shell item ID list instead.
+            let mut pidl = std::ptr::null_mut();
+            if SHParseDisplayName(wide.as_ptr(), std::ptr::null_mut(), &mut pidl, 0, std::ptr::null_mut()) != 0 { return None }
+            let il = SHGetFileInfoW(pidl as _, 0, &mut info, size_of::<SHFILEINFOW>() as u32, flags | SHGFI_PIDL);
+            CoTaskMemFree(pidl as _);
+            il
+        } else {
+            SHGetFileInfoW(wide.as_ptr(), 0, &mut info, size_of::<SHFILEINFOW>() as u32, flags)
+        };
         if il == 0 { return None }
         info.hIcon = ImageList_GetIcon(il as HIMAGELIST, info.iIcon, ILD_TRANSPARENT);
         if info.hIcon.is_null() { return None }
